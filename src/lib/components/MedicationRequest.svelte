@@ -1,65 +1,35 @@
 <script lang="ts">
-    // Import necessary types and libraries
-    import type { Bundle, MedicationRequest } from "fhir/r4";
-    import { BASE_URL } from "../../stores/fhirTokenStore";
-    import axios from "axios";
-    import { onMount } from "svelte";
+  import type { MedicationRequest } from 'fhir/r4'
+  import type { Session } from '../auth'
+  import { search } from '../fhir'
+  import { formatDate, medicationRows } from '../records'
+  import Section from './Section.svelte'
 
-    // Define Svelte props
-    export let patient: string;
-    export let accessToken: string;
+  export let session: Session
+  export let onExpired: () => void
 
-    // Initialize variable to store medication request data
-    let MedicationRequestData: object | null;
-
-    // Function to fetch medication request data from FHIR API
-    const getMedicationRequest = async (patient: string, accessToken: string) => {
-        try {
-            const response = await axios.get<Bundle<MedicationRequest>>(`${BASE_URL}/MedicationRequest/?patient=${patient}`, {
-                headers: { "Authorization": `Bearer ${accessToken}` }
-            });
-            return response.data;
-        } catch (error) {
-            console.error('Error fetching medication request data:', error);
-            throw error; // Rethrow the error to be handled by the caller
-        }
-    }
-
-    // Fetch medication request data on component mount
-    onMount(async () => {
-        if (patient) {
-            MedicationRequestData = await getMedicationRequest(patient, accessToken);
-        }
-    })
-
+  const load = async () => medicationRows(await search<MedicationRequest>(session, 'MedicationRequest'))
 </script>
 
-
-<main class="flex justify-left items-center h-full">
-    {#if MedicationRequestData}
-    <div class="w-full sm:w-1/2 p-4">
-        <h1 class="text-2xl font-bold mb-4">Medications</h1>
-        <div class="scrollable-table">
-            <table class="w-full">
-                <thead>
-                    <tr>
-                        <th class="py-2">Medication Name</th>
-                        <th class="py-2">Validity Period Start</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {#each { length: MedicationRequestData.total } as _, i}
-                    <tr class="hover:bg-gray-100">
-                        <td class="py-2">{MedicationRequestData?.entry[i].resource?.medicationReference?.display}</td>
-                        <td class="py-2">{MedicationRequestData.entry[i].resource?.dispenseRequest?.validityPeriod?.start}</td>
-                    </tr>
-                    {/each}
-                </tbody>
-            </table>
-        </div>
+<Section title="Medications" what="medications" {load} {onExpired} let:data={medications}>
+  {#if medications.length}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b"><th class="py-2 pr-4">Medication</th><th class="py-2 pr-4">Status</th><th class="py-2">Start</th></tr>
+        </thead>
+        <tbody>
+          {#each medications as medication}
+            <tr class="hover:bg-gray-100">
+              <td class="py-2 pr-4">{medication.name}</td>
+              <td class="py-2 pr-4">{medication.status}</td>
+              <td class="py-2">{formatDate(medication.date)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     </div>
-    {:else}
-    <p class="text-red-500">Error loading medication list</p>
-    {/if}
-</main>
-
+  {:else}
+    <p class="text-gray-600">No medications on record.</p>
+  {/if}
+</Section>

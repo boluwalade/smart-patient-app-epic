@@ -1,59 +1,36 @@
 <script lang="ts">
+  import type { Observation } from 'fhir/r4'
+  import type { Session } from '../auth'
+  import { search } from '../fhir'
+  import { formatDate, labRows } from '../records'
+  import Section from './Section.svelte'
 
-    import {BASE_URL} from '../../stores/fhirTokenStore';
-    import axios from 'axios';
-    import { onMount } from "svelte";
-    import type { Bundle, BundleEntry, Observation, OperationOutcome } from "fhir/r4";
+  export let session: Session
+  export let onExpired: () => void
 
-    // Define Svelte props
-    export let patient: string;
-    export let accessToken: string;
-
-
-    // Initialize variable to store medication request data
-    let labReports:BundleEntry<Observation>;
-
-    // Function to fetch medication request data from FHIR API
-    const getLabReports = async (patient: string, accessToken: string) => {
-        try {
-            const response = await axios.get<Bundle<Observation|OperationOutcome>>(`${BASE_URL}/Observation?patient=${patient}&category=laboratory`, {
-            //const response = await axios.get<Bundle<Observation|OperationOutcome>>(`${BASE_URL}/Observation?patient=${patient}&category=laboratory`, {
-                headers: { "Authorization": `Bearer ${accessToken}` }
-            });
-
-            return response.data;
-        } catch (error) {
-            console.error('Error fetching Lab Reports data:', error);
-            throw error; // Rethrow the error to be handled by the caller
-        }
-    }
-onMount(async () => {
-    if(patient && accessToken){
-        const laboratory = await getLabReports(patient, accessToken)
-         labReports = laboratory.entry?.filter<BundleEntry<Observation>>(entry => entry.resource?.resourceType ==="Observation")
-
-    }
-})
-
+  const load = async () => labRows(await search<Observation>(session, 'Observation', { category: 'laboratory' }))
 </script>
 
-<main class="flex justify-left items-center h-full">
-    {#if labReports}
-    <div class="w-full sm:w-1/2 p-4">
-        <h1 class="text-2xl font-bold mb-4">Laboratory Reports</h1>
-        {#if labReports[0]}
-        <div class="bg-white ">
-            <p class="text-lg font-semibold mb-2">{labReports[0].resource.basedOn[0].display}</p>
-            <p class="text-gray-600">{labReports[0].resource.valueQuantity.value}</p>
-        </div>
-        {:else}
-        <p class="text-red-500">No lab reports available</p>
-        {/if}
+<Section title="Laboratory results" what="laboratory results" {load} {onExpired} let:data={labs}>
+  {#if labs.length}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b"><th class="py-2 pr-4">Test</th><th class="py-2 pr-4">Result</th><th class="py-2 pr-4">Reference range</th><th class="py-2">Date</th></tr>
+        </thead>
+        <tbody>
+          {#each labs as lab}
+            <tr class="hover:bg-gray-100">
+              <td class="py-2 pr-4">{lab.name}</td>
+              <td class="py-2 pr-4">{lab.result}</td>
+              <td class="py-2 pr-4">{lab.range}</td>
+              <td class="py-2">{formatDate(lab.date)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     </div>
-    {/if}
-</main>
-
-
-<style>
-
-</style>
+  {:else}
+    <p class="text-gray-600">No laboratory results on record.</p>
+  {/if}
+</Section>
