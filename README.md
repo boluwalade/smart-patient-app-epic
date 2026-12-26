@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173 and choose **Login With Epic**. Epic lists [sandbox test patients](https://fhir.epic.com/Documentation?docId=testpatients) that you can log in as. Never use a real MyChart account with the sandbox.
+Open http://127.0.0.1:5173 and choose **Log in with MyChart**. Epic lists [sandbox test patients](https://fhir.epic.com/Documentation?docId=testpatients) that you can log in as. Never use a real MyChart account with the sandbox.
 
 The address has to match a redirect URI of the app on [Epic on FHIR](https://fhir.epic.com/Developer/Apps), so keep port 5173.
 
@@ -23,9 +23,12 @@ The address has to match a redirect URI of the app on [Epic on FHIR](https://fhi
 | `src/lib/auth.ts` | Login, with PKCE and a one-time state value |
 | `src/lib/fhir.ts` | Requests to Epic, including results with several pages |
 | `src/lib/records.ts` | Turns FHIR resources into what the page shows |
-| `src/lib/components/` | The sections of the page |
+| `src/lib/record.ts` | Loads each part of the record |
+| `src/lib/components/` | The pages: overview, medications, labs and vitals |
 
 The login is kept only in the browser tab. It ends when the tab is closed, when the patient logs out, or when Epic's access token expires.
+
+Pages are in the address, such as `#labs` or `#vitals/weight`, so the back button works.
 
 ## Check it
 
