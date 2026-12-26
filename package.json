@@ -1,5 +1,5 @@
 {
-  "name": "patient-management",
+  "name": "smart-patient-app-epic",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,12 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json"
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^3.0.2",
     "@tsconfig/svelte": "^5.0.2",
-    "@types/jasmine": "^5.1.4",
     "@types/node": "^20.11.30",
     "autoprefixer": "^10.4.19",
     "postcss": "^8.4.38",
@@ -21,20 +21,15 @@
     "tailwindcss": "^3.4.1",
     "tslib": "^2.6.2",
     "typescript": "^5.2.2",
-    "vite": "^5.2.0"
+    "vite": "^5.2.0",
+    "vitest": "^3.2.7"
   },
   "dependencies": {
     "@types/fhir": "^0.0.41",
     "axios": "^1.6.8",
     "chart.js": "^4.4.2",
-    "chartjs": "^0.3.24",
     "chartjs-adapter-date-fns": "^3.0.0",
-    "clsx": "^2.1.0",
     "date-fns": "^3.6.0",
-    "fusioncharts": "^3.23.0",
-    "pkce-challenge": "^4.1.0",
-    "svelte-fusioncharts": "^1.0.0",
-    "svelte-routing": "^2.12.0",
-    "zone.js": "^0.14.4"
+    "pkce-challenge": "^4.1.0"
   }
 }
