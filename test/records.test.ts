@@ -14,6 +14,11 @@ test('login request uses the parameter names Epic documents', () => {
   expect(params.get('response_type')).toBe('code')
 })
 
+test('identifier is labelled with its own type', () => {
+  const patient: Patient = { resourceType: 'Patient', identifier: [{ type: { text: 'CEID' }, value: '123' }] }
+  expect(describePatient(patient).identifier).toBe('CEID: 123')
+})
+
 test('empty resources never throw', () => {
   expect(describePatient({ resourceType: 'Patient' } as Patient).name).toBe('Name not available')
   expect(medicationRows([{ resourceType: 'MedicationRequest' } as MedicationRequest])[0].name).toBe('Unnamed medication')

@@ -26,7 +26,7 @@ export const describePatient = (patient: Patient) => {
     name: name?.text ?? ([...(name?.given ?? []), name?.family].filter(Boolean).join(' ') || 'Name not available'),
     gender: patient.gender ?? 'Not available',
     birthDate: patient.birthDate ? formatDate(patient.birthDate) : 'Not available',
-    identifier: identifier && `${identifier.type?.text ?? 'Patient'} ID: ${identifier.value}`,
+    identifier: identifier && `${identifier.type?.text ?? 'Patient ID'}: ${identifier.value}`,
   }
 }
 
@@ -77,7 +77,7 @@ export interface Point {
 const convert = (quantity: Quantity | undefined, converters: Record<string, (value: number) => number>) => {
   if (quantity?.value === undefined) return undefined
   const converter = converters[quantity.code ?? ''] ?? converters[quantity.unit ?? '']
-  return converter && Math.round(converter(quantity.value) * 10) / 10
+  return converter && Math.round(converter(quantity.value) * 100) / 100
 }
 const same = (value: number) => value
 const fromFahrenheit = (value: number) => ((value - 32) * 5) / 9
